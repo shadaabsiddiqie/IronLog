@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(python3 -c ':*)",
+      "Bash(pip --version)",
+      "Bash(pip3 --version)",
+      "Bash(python -m pip install openpyxl)",
+      "Bash(node:*)",
+      "Bash(npm install:*)"
+    ]
+  }
+}
