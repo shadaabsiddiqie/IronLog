@@ -45,6 +45,86 @@
   --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ═══════════════════════════════════════════
+   DARK THEME
+   ═══════════════════════════════════════════ */
+[data-theme="dark"] {
+  --bg: #141210;
+  --bg-warm: #1E1B17;
+  --card: #1E1B17;
+  --card-hover: #252219;
+  --border: #302C24;
+  --border-light: #282420;
+  --text: #E8E2D6;
+  --text-secondary: #A89F93;
+  --text-muted: #6B6358;
+  --primary: #5AAE82;
+  --primary-light: rgba(90,174,130,0.12);
+  --primary-dark: #4A9B72;
+  --accent: #E8944F;
+  --accent-light: rgba(232,148,79,0.12);
+  --accent-glow: #F0A060;
+  --danger: #E05545;
+  --danger-light: rgba(224,85,69,0.12);
+  --success: #4ACD7A;
+  --purple: #A48ADE;
+  --purple-light: rgba(164,138,222,0.12);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.25), 0 2px 4px rgba(0,0,0,0.2);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.2);
+}
+
+[data-theme="dark"] body::before { opacity: 0.03; }
+
+[data-theme="dark"] .nav-tab:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+[data-theme="dark"] .modal-backdrop {
+  background: rgba(0,0,0,0.6);
+}
+
+[data-theme="dark"] .set-input-row input {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .day-badge.outdoor { background: rgba(90,174,130,0.12); color: #5AAE82; }
+[data-theme="dark"] .day-badge.rest { background: var(--bg-warm); color: var(--text-muted); }
+
+[data-theme="dark"] .consistency-cell { background: var(--bg); }
+[data-theme="dark"] .consistency-cell.level-1 { background: rgba(90,174,130,0.2); }
+[data-theme="dark"] .consistency-cell.level-2 { background: rgba(90,174,130,0.45); }
+[data-theme="dark"] .consistency-cell.level-3 { background: var(--primary); }
+
+[data-theme="dark"] .exercise-log-header { background: var(--bg); }
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3A362E; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #5A5548; }
+
+/* Theme toggle button */
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: var(--transition);
+}
+
+.theme-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
@@ -874,6 +954,7 @@ body::before {
       <h1>Iron<span>Log</span></h1>
     </div>
     <div class="header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle" title="Toggle dark mode">&#9790;</button>
       <button class="btn btn-ghost" onclick="showTimerModal()" title="Rest Timer">&#9201; Timer</button>
       <button class="btn btn-ghost" onclick="exportData('json')" title="Export JSON">&#8615; Backup</button>
       <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()" title="Import">&#8613; Restore</button>
@@ -1561,6 +1642,7 @@ function renderProgressChart() {
   const ctx = document.getElementById('weightChart').getContext('2d');
   if (weightChartInst) weightChartInst.destroy();
 
+  const tc = isDark() ? '#A89F93' : '#7A7062';
   weightChartInst = new Chart(ctx, {
     type: 'line',
     data: {
@@ -1568,11 +1650,11 @@ function renderProgressChart() {
       datasets: [{
         label: 'Max Weight (kg)',
         data: data.map(d => d.weight),
-        borderColor: '#3A7D5C',
-        backgroundColor: 'rgba(58,125,92,0.08)',
+        borderColor: isDark() ? '#5AAE82' : '#3A7D5C',
+        backgroundColor: isDark() ? 'rgba(90,174,130,0.1)' : 'rgba(58,125,92,0.08)',
         fill: true,
         tension: 0.3,
-        pointBackgroundColor: '#3A7D5C',
+        pointBackgroundColor: isDark() ? '#5AAE82' : '#3A7D5C',
         pointRadius: 5,
         pointHoverRadius: 7
       }]
@@ -1581,8 +1663,8 @@ function renderProgressChart() {
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        y: { beginAtZero: false, grid: { color: '#F0EBE1' } },
-        x: { grid: { display: false } }
+        y: { beginAtZero: false, grid: { color: chartGridColor() }, ticks: { color: tc } },
+        x: { grid: { display: false }, ticks: { color: tc } }
       }
     }
   });
@@ -1600,6 +1682,7 @@ function renderVolumeChart() {
   const ctx = document.getElementById('volumeChart').getContext('2d');
   if (volumeChartInst) volumeChartInst.destroy();
 
+  const vtc = isDark() ? '#A89F93' : '#7A7062';
   volumeChartInst = new Chart(ctx, {
     type: 'bar',
     data: {
@@ -1607,7 +1690,7 @@ function renderVolumeChart() {
       datasets: [{
         label: 'Volume (kg)',
         data: data.map(d => d.volume),
-        backgroundColor: data.map(d => d.day.includes('Lower') ? 'rgba(58,125,92,0.7)' : d.day.includes('Upper') ? 'rgba(212,121,58,0.7)' : 'rgba(124,92,191,0.5)'),
+        backgroundColor: data.map(d => d.day.includes('Lower') ? (isDark() ? 'rgba(90,174,130,0.6)' : 'rgba(58,125,92,0.7)') : d.day.includes('Upper') ? (isDark() ? 'rgba(232,148,79,0.6)' : 'rgba(212,121,58,0.7)') : (isDark() ? 'rgba(164,138,222,0.5)' : 'rgba(124,92,191,0.5)')),
         borderRadius: 6
       }]
     },
@@ -1615,8 +1698,8 @@ function renderVolumeChart() {
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        y: { beginAtZero: true, grid: { color: '#F0EBE1' } },
-        x: { grid: { display: false } }
+        y: { beginAtZero: true, grid: { color: chartGridColor() }, ticks: { color: vtc } },
+        x: { grid: { display: false }, ticks: { color: vtc } }
       }
     }
   });
@@ -1805,6 +1888,7 @@ function renderWeighInChart() {
 
   if (data.length === 0) return;
 
+  const wtc = isDark() ? '#A89F93' : '#7A7062';
   weighinChartInst = new Chart(ctx, {
     type: 'line',
     data: {
@@ -1812,11 +1896,11 @@ function renderWeighInChart() {
       datasets: [{
         label: 'Weight',
         data: data.map(d => d.weight),
-        borderColor: '#7C5CBF',
-        backgroundColor: 'rgba(124,92,191,0.08)',
+        borderColor: isDark() ? '#A48ADE' : '#7C5CBF',
+        backgroundColor: isDark() ? 'rgba(164,138,222,0.1)' : 'rgba(124,92,191,0.08)',
         fill: true,
         tension: 0.3,
-        pointBackgroundColor: '#7C5CBF',
+        pointBackgroundColor: isDark() ? '#A48ADE' : '#7C5CBF',
         pointRadius: 6,
         pointHoverRadius: 8
       }]
@@ -1825,8 +1909,8 @@ function renderWeighInChart() {
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        y: { beginAtZero: false, grid: { color: '#F0EBE1' } },
-        x: { grid: { display: false } }
+        y: { beginAtZero: false, grid: { color: chartGridColor() }, ticks: { color: wtc } },
+        x: { grid: { display: false }, ticks: { color: wtc } }
       }
     }
   });
@@ -1865,8 +1949,11 @@ function initMap() {
   if (mapInstance) { mapInstance.remove(); mapInstance = null; }
 
   mapInstance = L.map('session-map').setView([logs[0].location.lat, logs[0].location.lng], 13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap'
+  const tileUrl = isDark()
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+  L.tileLayer(tileUrl, {
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
   }).addTo(mapInstance);
 
   const bounds = [];
@@ -2001,6 +2088,42 @@ function formatDate(dateStr) {
 function closeModal() {
   document.getElementById('modalBackdrop').classList.remove('visible');
 }
+
+/* ═══════════════════════════════════════════════════
+   THEME
+   ═══════════════════════════════════════════════════ */
+function getTheme() {
+  return localStorage.getItem('ironlog_theme') || 'light';
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeToggle');
+  btn.innerHTML = theme === 'dark' ? '&#9788;' : '&#9790;';
+  btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+}
+
+function toggleTheme() {
+  const current = getTheme();
+  const next = current === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('ironlog_theme', next);
+  applyTheme(next);
+  // Re-render charts with new colors
+  const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
+  if (activeTab === 'progress') initProgress();
+  if (activeTab === 'weighin') renderWeighInChart();
+}
+
+function isDark() {
+  return getTheme() === 'dark';
+}
+
+function chartGridColor() {
+  return isDark() ? '#302C24' : '#F0EBE1';
+}
+
+// Apply saved theme immediately
+applyTheme(getTheme());
 
 /* ═══════════════════════════════════════════════════
    INIT
